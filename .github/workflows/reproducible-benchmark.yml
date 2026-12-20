@@ -1,6 +1,9 @@
 name: Reproducible benchmark run
 
 on:
+  push:
+    branches:
+      - fix/reconcile-benchmark-report
   workflow_dispatch:
 
 permissions:
@@ -19,8 +22,11 @@ jobs:
       - name: Configure optimized build
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 
-      - name: Build benchmark
-        run: cmake --build build --target tree_benchmark --parallel
+      - name: Build benchmark and tests
+        run: cmake --build build --parallel
+
+      - name: Run invariant tests
+        run: ctest --test-dir build --output-on-failure
 
       - name: Run benchmark with recorded seed
         run: ./build/tree_benchmark
