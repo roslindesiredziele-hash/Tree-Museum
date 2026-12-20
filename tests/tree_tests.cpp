@@ -7,9 +7,30 @@
 #endif
 #include <cassert>
 #include <utility>
+#include <vector>
 
 int main()
 {
+    // Exercise all four AVL insertion rotation cases explicitly.
+    {
+        const std::vector<std::vector<int>> rotationCases = {
+            {30, 20, 10}, // LL
+            {10, 20, 30}, // RR
+            {30, 10, 20}, // LR
+            {10, 30, 20}, // RL
+        };
+
+        for (const auto& sequence : rotationCases)
+        {
+            AVL tree;
+            for (int key : sequence)
+            {
+                tree.insert(key);
+                assert(tree.validateInvariants());
+            }
+        }
+    }
+
     {
         BST original;
         for (int key : {4, 2, 6, 1, 3, 5, 7}) { original.insert(key); assert(original.validateInvariants()); }
