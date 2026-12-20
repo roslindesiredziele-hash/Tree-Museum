@@ -23,7 +23,7 @@ private:
 
     void insert(Node*&, int);
 
-    void destroy(Node*);
+    static void destroy(Node*);
     Node* clone(const Node*) const;
     void swap(TernaryTree&) noexcept;
 
