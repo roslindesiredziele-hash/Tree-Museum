@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <utility>
 
 TernaryTree::TernaryTree()
     : root(nullptr),
@@ -9,9 +10,53 @@ TernaryTree::TernaryTree()
 {
 }
 
-TernaryTree::~TernaryTree()
+TernaryTree::~TernaryTree() { destroy(root); }
+
+TernaryTree::TernaryTree(const TernaryTree& other) : root(clone(other.root)), nodeCount(other.nodeCount) {}
+
+TernaryTree& TernaryTree::operator=(const TernaryTree& other)
 {
-    destroy(root);
+    if (this != &other) { TernaryTree temp(other); swap(temp); }
+    return *this;
+}
+
+TernaryTree::TernaryTree(TernaryTree&& other) noexcept : root(other.root), nodeCount(other.nodeCount)
+{
+    other.root = nullptr;
+    other.nodeCount = 0;
+}
+
+TernaryTree& TernaryTree::operator=(TernaryTree&& other) noexcept
+{
+    if (this != &other)
+    {
+        destroy(root);
+        root = other.root;
+        nodeCount = other.nodeCount;
+        other.root = nullptr;
+        other.nodeCount = 0;
+    }
+    return *this;
+}
+
+TernaryTree::Node* TernaryTree::clone(const Node* node) const
+{
+    if (!node) return nullptr;
+    Node* copy = new Node{node->leftKey, node->rightKey, node->hasSecondKey, nullptr, nullptr, nullptr};
+    try
+    {
+        copy->left = clone(node->left);
+        copy->middle = clone(node->middle);
+        copy->right = clone(node->right);
+    }
+    catch (...) { destroy(copy); throw; }
+    return copy;
+}
+
+void TernaryTree::swap(TernaryTree& other) noexcept
+{
+    std::swap(root, other.root);
+    std::swap(nodeCount, other.nodeCount);
 }
 
 void TernaryTree::destroy(Node* node)
