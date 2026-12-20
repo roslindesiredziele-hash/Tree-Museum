@@ -26,6 +26,7 @@ private:
     static void destroy(Node*);
     Node* clone(const Node*) const;
     void swap(TernaryTree&) noexcept;
+    bool validateNode(const Node*, long long, long long, int&, int&) const;
 
     int height(Node*) const;
 
@@ -50,6 +51,8 @@ public:
     int size() const;
 
     bool empty() const;
+
+    bool validateInvariants() const;
 
     bool contains(int) const;
 
