@@ -288,5 +288,5 @@ bool TernaryTree::validateInvariants() const
     int actualNodeCount = 0;
     return validateNode(root, std::numeric_limits<long long>::lowest(),
                         std::numeric_limits<long long>::max(), keyCount, actualNodeCount)
-        && keyCount == nodeCount;
+        && keyCount == nodeCount && actualNodeCount <= keyCount;
 }
