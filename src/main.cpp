@@ -30,6 +30,7 @@ int main()
     }
 
     file
+        << "Seed,"
         << "Size,"
         << "BSTRandomMs,"
         << "BSTBalancedMs,"
@@ -74,6 +75,7 @@ int main()
         double balancedTernaryTime = AverageBalancedTernary(size, runs, balancedTernaryHeight);
 
         file
+            << kBenchmarkSeed << ","
             << size << ","
             << randomTime << ","
             << balancedTime << ","
