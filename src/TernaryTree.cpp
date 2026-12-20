@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <iostream>
 #include <utility>
+#include <limits>
 
 TernaryTree::TernaryTree()
     : root(nullptr),
@@ -246,4 +247,46 @@ void TernaryTree::inorder(Node* node) const
     }
 
     inorder(node->right);
+}
+
+bool TernaryTree::validateNode(const Node* node, long long lower, long long upper,
+                               int& keyCount, int& nodeCount) const
+{
+    if (node == nullptr) return true;
+    if (node->leftKey <= lower || node->leftKey >= upper) return false;
+
+    ++keyCount;
+    ++nodeCount;
+
+    if (node->hasSecondKey)
+    {
+        if (node->rightKey <= node->leftKey || node->rightKey >= upper) return false;
+        ++keyCount;
+    }
+    else if (node->middle != nullptr || node->right != nullptr)
+    {
+        return false;
+    }
+
+    if (!validateNode(node->left, lower, node->leftKey, keyCount, nodeCount))
+        return false;
+
+    if (node->hasSecondKey
+        && !validateNode(node->middle, node->leftKey, node->rightKey, keyCount, nodeCount))
+        return false;
+
+    if (node->hasSecondKey
+        && !validateNode(node->right, node->rightKey, upper, keyCount, nodeCount))
+        return false;
+
+    return true;
+}
+
+bool TernaryTree::validateInvariants() const
+{
+    int keyCount = 0;
+    int actualNodeCount = 0;
+    return validateNode(root, std::numeric_limits<long long>::lowest(),
+                        std::numeric_limits<long long>::max(), keyCount, actualNodeCount)
+        && keyCount == nodeCount;
 }
