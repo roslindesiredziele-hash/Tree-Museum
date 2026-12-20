@@ -1,5 +1,6 @@
 #include "BST.h"
 #include <utility>
+#include <limits>
 
 BST::BST():
      root(nullptr),
@@ -211,4 +212,21 @@ void BST::remove(Node*& node, int key)
             remove(node -> right, successor -> key);
         }
     }
+}
+
+bool BST::validateNode(const Node* node, long long lower, long long upper, int& count) const
+{
+    if (node == nullptr) return true;
+    if (node->key <= lower || node->key >= upper) return false;
+    ++count;
+    return validateNode(node->left, lower, node->key, count)
+        && validateNode(node->right, node->key, upper, count);
+}
+
+bool BST::validateInvariants() const
+{
+    int count = 0;
+    return validateNode(root, std::numeric_limits<long long>::lowest(),
+                        std::numeric_limits<long long>::max(), count)
+        && count == nodeCount;
 }

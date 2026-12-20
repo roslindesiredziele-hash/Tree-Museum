@@ -1,8 +1,10 @@
 #include "AVL.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <utility>
+#include <limits>
 
 AVL::AVL()
     : root(nullptr),
@@ -391,4 +393,36 @@ void AVL::inorder(Node* node) const
     std::cout << node -> key << ' ';
 
     inorder(node -> right);
+}
+
+bool AVL::validateNode(const Node* node, long long lower, long long upper,
+                       int& count, int& actualHeight) const
+{
+    if (node == nullptr)
+    {
+        actualHeight = 0;
+        return true;
+    }
+
+    if (node->key <= lower || node->key >= upper) return false;
+
+    int leftHeight = 0;
+    int rightHeight = 0;
+    if (!validateNode(node->left, lower, node->key, count, leftHeight)
+        || !validateNode(node->right, node->key, upper, count, rightHeight))
+        return false;
+
+    ++count;
+    actualHeight = 1 + std::max(leftHeight, rightHeight);
+    return node->nodeHeight == actualHeight
+        && std::abs(leftHeight - rightHeight) <= 1;
+}
+
+bool AVL::validateInvariants() const
+{
+    int count = 0;
+    int actualHeight = 0;
+    return validateNode(root, std::numeric_limits<long long>::lowest(),
+                        std::numeric_limits<long long>::max(), count, actualHeight)
+        && count == nodeCount;
 }

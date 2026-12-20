@@ -24,6 +24,7 @@ class BST
     static void destroy(Node*);
     Node* clone(const Node*) const;
     void swap(BST&) noexcept;
+    bool validateNode(const Node*, long long, long long, int&) const;
 
     void remove(Node*&, int);
 
@@ -46,6 +47,8 @@ class BST
     int size() const;
 
     bool empty() const;
+
+    bool validateInvariants() const;
 
     void remove(int);
 };
