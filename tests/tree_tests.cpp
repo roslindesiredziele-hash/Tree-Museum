@@ -45,6 +45,10 @@ int main()
         original.remove(500);
         assert(!original.contains(500) && copied.contains(500));
 
+        for (int key = 1; key <= 499; ++key) original.remove(key);
+        assert(original.size() == 500);
+        assert(original.height() <= 14);
+
         AVL assigned;
         assigned = copied;
         assigned = assigned;
