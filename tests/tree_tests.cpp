@@ -2,6 +2,9 @@
 #include "AVL.h"
 #include "TernaryTree.h"
 
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include <cassert>
 #include <utility>
 
