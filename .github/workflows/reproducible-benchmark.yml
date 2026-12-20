@@ -1,9 +1,7 @@
 name: Reproducible benchmark run
 
 on:
-  push:
-    branches:
-      - test/tree-invariants-and-reproducible-benchmarks
+  workflow_dispatch:
 
 permissions:
   contents: write
