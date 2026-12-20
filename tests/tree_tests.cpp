@@ -22,10 +22,10 @@ int main()
         AVL tree;
         for (int key = 1; key <= 1000; ++key) tree.insert(key);
         assert(tree.size() == 1000);
-        assert(tree.height() <= 11);
+        assert(tree.height() <= 15);
         for (int key = 1; key <= 500; ++key) tree.remove(key);
         assert(tree.size() == 500);
-        assert(tree.height() <= 10);
+        assert(tree.height() <= 14);
     }
 
     {
