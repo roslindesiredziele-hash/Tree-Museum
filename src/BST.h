@@ -21,7 +21,7 @@ class BST
 
     int height(const Node*) const;
 
-    void destroy(Node*);
+    static void destroy(Node*);
     Node* clone(const Node*) const;
     void swap(BST&) noexcept;
 
