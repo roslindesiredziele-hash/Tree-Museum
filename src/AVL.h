@@ -23,7 +23,9 @@ private:
 
     Node* remove(Node*, int);
 
-    void destroy(Node*);
+    static void destroy(Node*);
+    Node* clone(const Node*) const;
+    void swap(AVL&) noexcept;
 
     int height(Node*) const;
 
@@ -46,6 +48,10 @@ public:
     AVL();
 
     ~AVL();
+    AVL(const AVL&);
+    AVL& operator=(const AVL&);
+    AVL(AVL&&) noexcept;
+    AVL& operator=(AVL&&) noexcept;
 
     void insert(int);
 

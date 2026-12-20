@@ -1,4 +1,5 @@
 #include "BST.h"
+#include <utility>
 
 BST::BST():
      root(nullptr),
@@ -7,9 +8,48 @@ BST::BST():
 
 }
 
-BST::~BST()
+BST::~BST() { destroy(root); }
+
+BST::BST(const BST& other) : root(clone(other.root)), nodeCount(other.nodeCount) {}
+
+BST& BST::operator=(const BST& other)
 {
-    destroy(root);
+    if (this != &other) { BST temp(other); swap(temp); }
+    return *this;
+}
+
+BST::BST(BST&& other) noexcept : root(other.root), nodeCount(other.nodeCount)
+{
+    other.root = nullptr;
+    other.nodeCount = 0;
+}
+
+BST& BST::operator=(BST&& other) noexcept
+{
+    if (this != &other)
+    {
+        destroy(root);
+        root = other.root;
+        nodeCount = other.nodeCount;
+        other.root = nullptr;
+        other.nodeCount = 0;
+    }
+    return *this;
+}
+
+BST::Node* BST::clone(const Node* node) const
+{
+    if (!node) return nullptr;
+    Node* copy = new Node{node->key, nullptr, nullptr};
+    try { copy->left = clone(node->left); copy->right = clone(node->right); }
+    catch (...) { destroy(copy); throw; }
+    return copy;
+}
+
+void BST::swap(BST& other) noexcept
+{
+    std::swap(root, other.root);
+    std::swap(nodeCount, other.nodeCount);
 }
 
 void BST::destroy(Node* node)

@@ -145,21 +145,9 @@ pip install pandas matplotlib
 
 ---
 
-## Operating System
+## Operating System and Timing
 
-Tested on:
-
-```text
-Windows 11
-```
-
-Benchmark timing uses:
-
-```cpp
-QueryPerformanceCounter()
-```
-
-from the Windows API.
+The project uses the portable timing wrapper in `TimerCompat.h`, based on `std::chrono::steady_clock`. The current CMake build and GitHub Actions workflow validate the project on Linux; the C++17 code can also be built with a compatible local toolchain.
 
 ---
 
@@ -248,6 +236,18 @@ empty()
 Duplicates are ignored.
 
 ---
+
+## Ownership and the Rule of Five
+
+BST, AVL, and TernaryTree own their nodes through raw pointers. Each class defines all five special member functions:
+
+- Destructor: recursively releases owned nodes.
+- Copy constructor: recursively clones the complete node structure, creating an independent tree.
+- Copy assignment: uses copy-and-swap so the destination remains unchanged if allocation during copying fails.
+- Move constructor: transfers the root pointer and node count, then leaves the source empty.
+- Move assignment: releases the destination's current nodes, transfers ownership, and leaves the source empty.
+
+The AVL clone preserves each node's cached height. The ternary-tree clone preserves both keys, the second-key flag, and all three child links. Moved-from objects remain valid and reusable.
 
 ## AVL Tree
 
@@ -439,21 +439,7 @@ This attempts to minimize ternary-tree height in the same way balanced insertion
 
 ## Timing Procedure
 
-Execution time is measured using:
-
-```cpp
-QueryPerformanceCounter()
-```
-
-and
-
-```cpp
-QueryPerformanceFrequency()
-```
-
-from the Windows API.
-
-All timings are reported in milliseconds.
+Execution time is measured through the `TimerCompat.h` wrapper around `std::chrono::steady_clock`. All timings are reported in milliseconds.
 
 ---
 
@@ -471,33 +457,29 @@ This reduces measurement noise and transient operating-system effects.
 
 ---
 
-# Reproducibility
+# Build, Test, and Run
 
-The complete experiment can be reproduced using only the repository contents.
-
-## Build
+Configure and build with CMake:
 
 ```bash
-g++ src/*.cpp Utils/*.cpp -o benchmark
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
 ```
 
-## Benchmark
+Run the benchmark from the repository root:
 
 ```bash
-./benchmark.exe
+./build/tree_benchmark
 ```
 
-## Graph Generation
+Generate graphs from the resulting CSV:
 
 ```bash
-py -3.13 report/graph.py
+python report/graph.py
 ```
 
-All graphs are generated directly from:
-
-```text
-data/benchmark.csv
-```
+The benchmark writes measurements to `data/benchmark.csv`.
 
 ---
 
@@ -544,21 +526,9 @@ Deletion was not implemented for the ternary-tree variants.
 
 ---
 
-## Statistical Variability
+## Statistical Variability and Reproducibility
 
-Randomized insertion orders are generated using:
-
-```cpp
-std::mt19937
-```
-
-and
-
-```cpp
-std::shuffle
-```
-
-As a result, minor differences between benchmark runs may occur.
+Randomized insertion orders use `std::shuffle` with a `std::mt19937` engine seeded from `std::random_device`. The seed is not currently recorded or configurable, so benchmark runs are not fully reproducible. A fixed, reported seed and identical input sequences across compared structures remain improvements to make.
 
 ---
 
