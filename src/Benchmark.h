@@ -5,6 +5,8 @@
 
 #include <vector>
 
+constexpr unsigned int kBenchmarkSeed = 20261220u;
+
 double AverageRandomBST(int,int,int&);
 
 double AverageBalancedBST(int,int,int&);
