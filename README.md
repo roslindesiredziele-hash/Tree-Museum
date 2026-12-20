@@ -28,7 +28,7 @@ The study focuses on:
 - balancing strategies,
 - branching factor.
 
-The benchmark framework automatically generates datasets, executes repeated measurements, exports benchmark results to CSV format, and generates graphs used in the final analysis.
+The benchmark framework generates datasets, executes repeated measurements, exports benchmark results to CSV format, and generates graphs used in the final analysis. Random insertion orders use the fixed seed `20261220`, which is written into every CSV row so a run can be reproduced.
 
 ---
 
@@ -233,7 +233,7 @@ size()
 empty()
 ```
 
-Duplicates are ignored.
+Duplicates are ignored. `validateInvariants()` checks strict BST ordering and confirms the stored node count.
 
 ---
 
@@ -285,7 +285,7 @@ LR Rotation
 RL Rotation
 ```
 
-The AVL tree automatically restores balance after insertions and deletions.
+The AVL tree automatically restores balance after insertions and deletions. `validateInvariants()` recursively checks strict BST ordering, cached node heights, and the AVL balance-factor limit.
 
 ---
 
@@ -330,7 +330,7 @@ size()
 empty()
 ```
 
-Deletion is not implemented for the ternary tree and remains a documented limitation.
+Deletion is not implemented for the ternary tree and remains a documented limitation. `validateInvariants()` checks key ordering across all three child regions and verifies the stored key count.
 
 ---
 
