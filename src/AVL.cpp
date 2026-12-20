@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <iostream>
+#include <utility>
 
 AVL::AVL()
     : root(nullptr),
@@ -9,9 +10,48 @@ AVL::AVL()
 {
 }
 
-AVL::~AVL()
+AVL::~AVL() { destroy(root); }
+
+AVL::AVL(const AVL& other) : root(clone(other.root)), nodeCount(other.nodeCount) {}
+
+AVL& AVL::operator=(const AVL& other)
 {
-    destroy(root);
+    if (this != &other) { AVL temp(other); swap(temp); }
+    return *this;
+}
+
+AVL::AVL(AVL&& other) noexcept : root(other.root), nodeCount(other.nodeCount)
+{
+    other.root = nullptr;
+    other.nodeCount = 0;
+}
+
+AVL& AVL::operator=(AVL&& other) noexcept
+{
+    if (this != &other)
+    {
+        destroy(root);
+        root = other.root;
+        nodeCount = other.nodeCount;
+        other.root = nullptr;
+        other.nodeCount = 0;
+    }
+    return *this;
+}
+
+AVL::Node* AVL::clone(const Node* node) const
+{
+    if (!node) return nullptr;
+    Node* copy = new Node{node->key, node->nodeHeight, nullptr, nullptr};
+    try { copy->left = clone(node->left); copy->right = clone(node->right); }
+    catch (...) { destroy(copy); throw; }
+    return copy;
+}
+
+void AVL::swap(AVL& other) noexcept
+{
+    std::swap(root, other.root);
+    std::swap(nodeCount, other.nodeCount);
 }
 
 void AVL::destroy(Node* node)
