@@ -1,6 +1,7 @@
 #include "AVL.h"
 
 #include <algorithm>
+#include <cstdlib>
 #include <iostream>
 #include <utility>
 #include <limits>
