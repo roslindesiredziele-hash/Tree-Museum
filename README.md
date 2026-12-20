@@ -416,14 +416,14 @@ The current committed CSV records these average heights:
 
 | Keys | Random BST | Balanced BST | AVL | Random ternary | Balanced ternary |
 |------:|------------:|-------------:|----:|---------------:|-----------------:|
-| 127 | 14 | 7 | 8 | 8 | 5 |
-| 255 | 17 | 8 | 9 | 9 | 6 |
-| 511 | 19 | 9 | 10 | 10 | 6 |
+| 127 | 19 | 7 | 8 | 10 | 5 |
+| 255 | 15 | 8 | 10 | 10 | 6 |
+| 511 | 18 | 9 | 11 | 10 | 6 |
 | 1023 | 22 | 10 | 12 | 13 | 7 |
 | 2047 | 24 | 11 | 13 | 14 | 7 |
-| 4095 | 27 | 12 | 14 | 16 | 8 |
-| 8191 | 30 | 13 | 15 | 17 | 9 |
-| 16383 | 33 | 14 | 17 | 19 | 9 |
+| 4095 | 28 | 12 | 14 | 17 | 8 |
+| 8191 | 29 | 13 | 16 | 19 | 9 |
+| 16383 | 31 | 14 | 17 | 18 | 9 |
 
 These heights are structural measurements, not execution-time claims. In particular, the balanced ternary tree is constructed from a precomputed sorted key set; it is not an online self-balancing tree.
 
