@@ -24,6 +24,8 @@ private:
     void insert(Node*&, int);
 
     void destroy(Node*);
+    Node* clone(const Node*) const;
+    void swap(TernaryTree&) noexcept;
 
     int height(Node*) const;
 
@@ -36,6 +38,10 @@ public:
     TernaryTree();
 
     ~TernaryTree();
+    TernaryTree(const TernaryTree&);
+    TernaryTree& operator=(const TernaryTree&);
+    TernaryTree(TernaryTree&&) noexcept;
+    TernaryTree& operator=(TernaryTree&&) noexcept;
 
     void insert(int);
 
