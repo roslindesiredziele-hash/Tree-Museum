@@ -4,7 +4,7 @@
 #include "TernaryTree.h"
 #include "../Utils/Utils.h"
 
-#include <Windows.h>
+#include "TimerCompat.h"
 
 #include <algorithm>
 
