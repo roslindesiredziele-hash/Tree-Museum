@@ -19,8 +19,10 @@ double MeasureMilliseconds(LARGE_INTEGER start, LARGE_INTEGER end, LARGE_INTEGER
 
 void ShuffleKeys(std::vector<int>& keys)
 {
-    static std::mt19937 gen(kBenchmarkSeed);
-
+    // Use the same deterministic permutation for every structure at this size.
+    // Repeated runs therefore compare the same input order while still measuring
+    // timing variation between executions.
+    std::mt19937 gen(kBenchmarkSeed + static_cast<unsigned int>(keys.size()));
     std::shuffle(keys.begin(), keys.end(), gen);
 }
 
