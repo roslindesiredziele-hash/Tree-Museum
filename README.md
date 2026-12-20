@@ -165,10 +165,11 @@ from the Windows API.
 
 # Building
 
-Compile the benchmark executable:
+Configure and build with CMake (Release enables compiler optimizations):
 
 ```bash
-g++ src/*.cpp Utils/*.cpp -o benchmark
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel
 ```
 
 ---
@@ -178,7 +179,7 @@ g++ src/*.cpp Utils/*.cpp -o benchmark
 Execute:
 
 ```bash
-./benchmark.exe
+./build/tree_benchmark
 ```
 
 The program:
@@ -200,7 +201,7 @@ data/benchmark.csv
 Generate all figures with:
 
 ```bash
-py -3.13 report/graph.py
+python report/graph.py
 ```
 
 Generated graphs:
@@ -329,11 +330,13 @@ size()
 empty()
 ```
 
+Deletion is not implemented for the ternary tree and remains a documented limitation.
+
 ---
 
 ## Balanced Ternary Tree
 
-The balanced ternary tree uses a custom insertion order generated recursively.
+The balanced ternary tree uses a custom insertion order generated recursively. This construction requires the complete sorted key set to be known in advance; it is not an online self-balancing tree.
 
 For each key range:
 

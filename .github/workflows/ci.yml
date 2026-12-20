@@ -1,0 +1,25 @@
+name: Tree Museum CI
+
+on:
+  push:
+    branches: [master, main, "portfolio/**"]
+  pull_request:
+    branches: [master, main]
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Release build
+        run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
+      - name: Build with optimization
+        run: cmake --build build-release --parallel
+      - name: Run tests
+        run: ctest --test-dir build-release --output-on-failure
+      - name: Configure AddressSanitizer build
+        run: cmake -S . -B build-asan -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="-fsanitize=address -fno-omit-frame-pointer" -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address"
+      - name: Build AddressSanitizer tests
+        run: cmake --build build-asan --target tree_tests --parallel
+      - name: Run AddressSanitizer tests
+        run: ctest --test-dir build-asan --output-on-failure

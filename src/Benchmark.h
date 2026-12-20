@@ -1,7 +1,7 @@
 #ifndef BENCHMARK_H
 #define BENCHMARK_H
 
-#include <Windows.h>
+#include "TimerCompat.h"
 
 #include <vector>
 
