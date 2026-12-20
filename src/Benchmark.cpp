@@ -19,9 +19,7 @@ double MeasureMilliseconds(LARGE_INTEGER start, LARGE_INTEGER end, LARGE_INTEGER
 
 void ShuffleKeys(std::vector<int>& keys)
 {
-    static std::random_device rd;
-
-    static std::mt19937 gen(rd());
+    static std::mt19937 gen(kBenchmarkSeed);
 
     std::shuffle(keys.begin(), keys.end(), gen);
 }
