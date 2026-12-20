@@ -444,7 +444,7 @@ These heights are structural measurements, not execution-time claims. In particu
 
 The experiment illustrates how insertion order, balancing and branching factor affect tree height and operation costs.
 
-The random BST reaches height 33 at 16,383 keys, while the AVL tree reaches height 17 and the balanced BST height 14. The balanced ternary construction reaches height 9, but it relies on knowing the complete sorted key set in advance and should not be compared to an online self-balancing structure without that qualification.
+The random BST reaches height 31 at 16,383 keys, while the AVL tree reaches height 17 and the balanced BST height 14. The balanced ternary construction reaches height 9, but it relies on knowing the complete sorted key set in advance and should not be compared to an online self-balancing structure without that qualification.
 
 Use the regenerated CSV and graphs for timing observations. Do not copy timing numbers from an older run into this README: the CSV is authoritative, and execution times vary by machine.
 
