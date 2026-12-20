@@ -10,7 +10,7 @@ jobs:
   build-test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Configure Release build
         run: cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
       - name: Build with optimization
