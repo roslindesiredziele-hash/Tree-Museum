@@ -12,12 +12,13 @@ int main()
 {
     {
         BST original;
-        for (int key : {4, 2, 6, 1, 3, 5, 7}) original.insert(key);
+        for (int key : {4, 2, 6, 1, 3, 5, 7}) { original.insert(key); assert(original.validateInvariants()); }
         BST copied(original);
-        assert(copied.size() == 7 && copied.height() == 3);
+        assert(copied.size() == 7 && copied.height() == 3 && copied.validateInvariants());
 
         original.remove(4);
         assert(original.size() == 6 && copied.size() == 7);
+        assert(original.validateInvariants() && copied.validateInvariants());
 
         BST assigned;
         assigned.insert(100);
@@ -40,16 +41,18 @@ int main()
 
     {
         AVL original;
-        for (int key = 1; key <= 1000; ++key) original.insert(key);
+        for (int key = 1; key <= 1000; ++key) { original.insert(key); assert(original.validateInvariants()); }
         AVL copied(original);
         assert(copied.size() == 1000 && copied.height() == original.height());
+        assert(copied.validateInvariants());
         assert(copied.contains(500));
 
         original.remove(500);
         assert(!original.contains(500) && copied.contains(500));
+        assert(original.validateInvariants() && copied.validateInvariants());
 
-        for (int key = 1; key <= 499; ++key) original.remove(key);
-        assert(original.size() == 500);
+        for (int key = 1; key <= 499; ++key) { original.remove(key); assert(original.validateInvariants()); }
+        assert(original.size() == 500 && original.validateInvariants());
         assert(original.height() <= 14);
 
         AVL assigned;
@@ -71,12 +74,14 @@ int main()
 
     {
         TernaryTree original;
-        for (int key : {5, 2, 8, 1, 3, 7, 9, 4, 6}) original.insert(key);
+        for (int key : {5, 2, 8, 1, 3, 7, 9, 4, 6}) { original.insert(key); assert(original.validateInvariants()); }
         TernaryTree copied(original);
         assert(copied.size() == 9 && copied.height() == original.height());
+        assert(copied.validateInvariants());
         for (int key : {1, 2, 3, 4, 5, 6, 7, 8, 9}) assert(copied.contains(key));
 
         original.insert(10);
+        assert(original.validateInvariants() && copied.validateInvariants());
         assert(original.contains(10) && !copied.contains(10));
         assert(copied.size() == 9);
 
