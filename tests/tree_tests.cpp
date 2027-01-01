@@ -123,5 +123,7 @@ int main()
         assert(moveAssigned.size() == 9);
     }
 
+    { BST ascending; for(int k=0;k<20000;++k) ascending.insert(k); assert(ascending.size()==20000); assert(ascending.height()==20000); assert(ascending.contains(19999)); assert(!ascending.contains(20000)); assert(ascending.validateInvariants()); for(int k=0;k<20000;k+=2) ascending.remove(k); assert(ascending.size()==10000 && ascending.validateInvariants()); }
+    { BST descending; for(int k=20000;k>0;--k) descending.insert(k); assert(descending.height()==20000); assert(descending.contains(1) && descending.contains(20000)); assert(descending.validateInvariants()); }
     return 0;
 }

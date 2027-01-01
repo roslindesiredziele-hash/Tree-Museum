@@ -48,6 +48,8 @@ class BST
 
     bool empty() const;
 
+    bool contains(int key) const;
+
     bool validateInvariants() const;
 
     void remove(int);
