@@ -55,4 +55,9 @@ double BenchmarkBalancedTernary(int, int&);
 
 double AverageBalancedTernary(int, int, int&);
 
+double AverageSearchBST(int size, int runs);
+double AverageSearchAVL(int size, int runs);
+double AverageSearchTernary(int size, int runs);
+double AverageSearchStdSet(int size, int runs);
+
 #endif
