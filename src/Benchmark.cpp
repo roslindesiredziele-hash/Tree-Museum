@@ -442,3 +442,42 @@ double AverageBalancedTernary(int size, int runs, int& averageHeight)
 
     return totalTime / runs;
 }
+namespace {
+template<class Tree, class Search>
+double SearchOnce(int size, Search search) {
+    std::vector<int> keys=GenerateKeys(size);
+    ShuffleKeys(keys);
+    Tree tree;
+    for(int key:keys) tree.insert(key);
+    LARGE_INTEGER freq{},start{},end{};
+    QueryPerformanceFrequency(&freq);
+    QueryPerformanceCounter(&start);
+    volatile int found=0;
+    for(int key:keys) found += search(tree,key) ? 1 : 0;
+    QueryPerformanceCounter(&end);
+    (void)found;
+    return MeasureMilliseconds(start,end,freq);
+}
+template<class F> double SearchAverage(int runs,F f) {
+    double total=0;
+    for(int i=0;i<runs;++i) total+=f();
+    return total/runs;
+}
+}
+double AverageSearchBST(int n,int runs) {
+ return SearchAverage(runs,[&]{return SearchOnce<BST>(n,[](const BST& t,int k){return t.contains(k);});});
+}
+double AverageSearchAVL(int n,int runs) {
+ return SearchAverage(runs,[&]{return SearchOnce<AVL>(n,[](const AVL& t,int k){return t.contains(k);});});
+}
+double AverageSearchTernary(int n,int runs) {
+ return SearchAverage(runs,[&]{return SearchOnce<TernaryTree>(n,[](const TernaryTree& t,int k){return t.contains(k);});});
+}
+double AverageSearchStdSet(int n,int runs) {
+ return SearchAverage(runs,[&]{
+  std::vector<int> keys=GenerateKeys(n); ShuffleKeys(keys); std::set<int> tree(keys.begin(),keys.end());
+  LARGE_INTEGER freq{},start{},end{}; QueryPerformanceFrequency(&freq); QueryPerformanceCounter(&start);
+  volatile int found=0; for(int key:keys) found+=tree.find(key)!=tree.end(); QueryPerformanceCounter(&end); (void)found;
+  return MeasureMilliseconds(start,end,freq);
+ });
+}
