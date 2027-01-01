@@ -15,7 +15,7 @@ add_library(tree_structures
 
 target_include_directories(tree_structures PUBLIC src Utils)
 
-add_executable(tree_benchmark
+target_compile_definitions(tree_benchmark PRIVATE TREE_BUILD_TYPE=\"$<CONFIG>\" TREE_CXX_FLAGS=\"${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_RELEASE}\")\n\nadd_executable(tree_benchmark
     src/main.cpp
     src/Benchmark.cpp
 )
