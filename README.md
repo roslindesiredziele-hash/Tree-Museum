@@ -1,6 +1,6 @@
 # Tree Museum
 
-[![CI](https://github.com/roslindesiredziele-hash/Tree-Museum/actions/workflows/ci.yml/badge.svg)](https://github.com/roslindesdesiredziele-hash/Tree-Museum/actions/workflows/ci.yml)
+[![CI](https://github.com/roslindesiredziele-hash/Tree-Museum/actions/workflows/ci.yml/badge.svg)](https://github.com/roslindesiredziele-hash/Tree-Museum/actions/workflows/ci.yml)
 
 A C++17 data-structures project comparing a binary search tree (BST), AVL tree, ternary search tree and `std::set`. Experiments examine insertion order, balancing, tree height, insertion/deletion and successful-search costs.
 
