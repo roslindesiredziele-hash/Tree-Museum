@@ -1,43 +1,72 @@
 #include "Benchmark.h"
+#include <algorithm>
+#include <cstdlib>
 #include <fstream>
+#include <functional>
+#include <iomanip>
 #include <iostream>
 #include <string>
 #include <thread>
 #include <vector>
-int main() {
- std::vector<int> sizes{127,255,511,1023,2047,4095,8191,16383};
- constexpr int runs=20;
- std::ofstream file("data/benchmark.csv");
- if(!file){std::cerr<<"Failed to open data/benchmark.csv\n";return 1;}
 #if defined(_WIN32)
- const char* os="Windows";
+#include <windows.h>
 #elif defined(__APPLE__)
- const char* os="macOS";
+#include <sys/types.h>
+#include <sys/sysctl.h>
+#endif
+namespace {
+double quantile(const std::vector<double>& v,double p){double x=p*(v.size()-1);auto a=static_cast<std::size_t>(x),b=std::min(a+1,v.size()-1);return v[a]+(v[b]-v[a])*(x-a);}
+struct Summary{double median,q1,q3,iqr;};
+Summary stats(std::vector<double> v){std::sort(v.begin(),v.end());double a=quantile(v,.25),b=quantile(v,.75);return{quantile(v,.5),a,b,b-a};}
+std::string cpu(){
+#if defined(_WIN32)
+const char* p=std::getenv("PROCESSOR_IDENTIFIER");return p?p:"unknown";
 #elif defined(__linux__)
- const char* os="Linux";
+std::ifstream f("/proc/cpuinfo");std::string s;while(std::getline(f,s))if(s.rfind("model name",0)==0){auto p=s.find(':');return p==std::string::npos?"unknown":s.substr(p+2);}return "unknown";
+#elif defined(__APPLE__)
+char s[256]{};size_t n=sizeof(s);return sysctlbyname("machdep.cpu.brand_string",s,&n,nullptr,0)==0?s:"unknown";
 #else
- const char* os="Unknown";
+return "unknown";
+#endif
+}
+#if defined(_WIN32)
+const char* os="Windows";
+#elif defined(__APPLE__)
+const char* os="macOS";
+#elif defined(__linux__)
+const char* os="Linux";
+#else
+const char* os="unknown";
 #endif
 #if defined(__clang__)
- const std::string compiler=std::string("Clang ")+__clang_version__;
+const std::string compiler=std::string("Clang ")+__clang_version__;
 #elif defined(__GNUC__)
- const std::string compiler=std::string("GCC ")+__VERSION__;
+const std::string compiler=std::string("GCC ")+__VERSION__;
 #elif defined(_MSC_VER)
- const std::string compiler="MSVC "+std::to_string(_MSC_VER);
+const std::string compiler="MSVC "+std::to_string(_MSC_VER);
 #else
- const std::string compiler="Unknown";
+const std::string compiler="unknown";
 #endif
- file<<"OS,Compiler,Build,CPUThreads,Seed,Size,BSTRandomMs,BSTBalancedMs,AVLMs,TernaryRandomMs,TernaryBalancedMs,StdSetMs,BSTDeleteMs,AVLDeleteMs,StdSetDeleteMs,BSTRandomHeight,BSTBalancedHeight,AVLHeight,TernaryRandomHeight,TernaryBalancedHeight,BSTSearchMs,AVLSearchMs,TernarySearchMs,StdSetSearchMs\n";
- for(int size:sizes){
-  int rh=0,bh=0,ah=0,th=0,bth=0;
-  const double rt=AverageRandomBST(size,runs,rh),bt=AverageBalancedBST(size,runs,bh),st=AverageStdSet(size,runs);
-  const double db=AverageDeleteBST(size,runs),ds=AverageDeleteStdSet(size,runs);
-  const double at=AverageAVL(size,runs,ah),da=AverageDeleteAVL(size,runs);
-  const double tt=AverageTernary(size,runs,th),btt=AverageBalancedTernary(size,runs,bth);
-  const double sb=AverageSearchBST(size,runs),sa=AverageSearchAVL(size,runs),stt=AverageSearchTernary(size,runs),ss=AverageSearchStdSet(size,runs);
-  file<<os<<",\""<<compiler<<"\",Release,"<<std::thread::hardware_concurrency()<<","<<kBenchmarkSeed<<","<<size<<","<<rt<<","<<bt<<","<<at<<","<<tt<<","<<btt<<","<<st<<","<<db<<","<<da<<","<<ds<<","<<rh<<","<<bh<<","<<ah<<","<<th<<","<<bth<<","<<sb<<","<<sa<<","<<stt<<","<<ss<<"\n";
-  std::cout<<"size "<<size<<" | BST search "<<sb<<" ms | AVL search "<<sa<<" ms | ternary search "<<stt<<" ms | std::set search "<<ss<<" ms\n";
- }
- std::cout<<"Benchmark complete. Results saved to data/benchmark.csv\n";
- return 0;
 }
+int main(){
+constexpr int runs=20;std::vector<int> sizes{127,255,511,1023,2047,4095,8191,16383};
+std::ofstream f("data/benchmark.csv");if(!f){std::cerr<<"Cannot open data/benchmark.csv\n";return 1;}
+f<<"OS,Compiler,Build,CompilerFlags,CPUModel,LogicalThreads,Seed,Size,Operation,MedianMs,Q1Ms,Q3Ms,IQRMs\n";
+for(int n:sizes){int h=0;
+std::vector<std::pair<std::string,std::function<double()>>> ops{
+{"BST_random_insert",[&]{return BenchmarkRandomBST(n,h);}},
+{"BST_balanced_insert",[&]{return BenchmarkBalancedBST(n,h);}},
+{"std_set_insert",[&]{return BenchmarkStdSet(n);}},
+{"BST_delete",[&]{return BenchmarkDeleteBST(n);}},
+{"AVL_insert",[&]{return BenchmarkAVL(n,h);}},
+{"AVL_delete",[&]{return BenchmarkDeleteAVL(n);}},
+{"std_set_delete",[&]{return BenchmarkDeleteStdSet(n);}},
+{"BST_search",[&]{return AverageSearchBST(n,1);}},
+{"AVL_search",[&]{return AverageSearchAVL(n,1);}},
+{"ternary_search",[&]{return AverageSearchTernary(n,1);}},
+{"std_set_search",[&]{return AverageSearchStdSet(n,1);}}};
+std::vector<std::vector<double>> samples(ops.size());
+for(int r=0;r<runs;++r)for(std::size_t k=0;k<ops.size();++k){auto i=(k+static_cast<std::size_t>(r))%ops.size();samples[i].push_back(ops[i].second());}
+for(std::size_t i=0;i<ops.size();++i){auto s=stats(samples[i]);f<<'"'<<os<<"\",\""<<compiler<<"\",\""<<TREE_BUILD_TYPE<<"\",\""<<TREE_CXX_FLAGS<<"\",\""<<cpu()<<"\","<<std::thread::hardware_concurrency()<<','<<kBenchmarkSeed<<','<<n<<','<<ops[i].first<<','<<std::setprecision(10)<<s.median<<','<<s.q1<<','<<s.q3<<','<<s.iqr<<'\n';}
+std::cout<<"Completed "<<n<<" elements with interleaved samples.\n";
+}return 0;}
