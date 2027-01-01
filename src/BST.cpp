@@ -3,6 +3,7 @@
 #include <limits>
 #include <stdexcept>
 #include <utility>
+#include <tuple>
 #include <vector>
 
 BST::BST() : root(nullptr), nodeCount(0) {}
@@ -111,3 +112,5 @@ bool BST::validateInvariants() const {
  int count=0;
  return validateNode(root,std::numeric_limits<long long>::lowest(),std::numeric_limits<long long>::max(),count) && count==nodeCount;
 }
+
+bool BST::contains(int key) const { const Node* p=root; while(p){ if(p->key==key)return true; p=key<p->key?p->left:p->right; } return false; }
