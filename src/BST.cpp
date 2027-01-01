@@ -1,232 +1,113 @@
 #include "BST.h"
-#include <utility>
+#include <algorithm>
 #include <limits>
+#include <stdexcept>
+#include <utility>
+#include <vector>
 
-BST::BST():
-     root(nullptr),
-    nodeCount(0)
-{
-
-}
-
+BST::BST() : root(nullptr), nodeCount(0) {}
 BST::~BST() { destroy(root); }
-
 BST::BST(const BST& other) : root(clone(other.root)), nodeCount(other.nodeCount) {}
-
-BST& BST::operator=(const BST& other)
-{
-    if (this != &other) { BST temp(other); swap(temp); }
-    return *this;
+BST& BST::operator=(const BST& other) { if (this != &other) { BST copy(other); swap(copy); } return *this; }
+BST::BST(BST&& other) noexcept : root(other.root), nodeCount(other.nodeCount) { other.root=nullptr; other.nodeCount=0; }
+BST& BST::operator=(BST&& other) noexcept {
+ if (this != &other) { destroy(root); root=other.root; nodeCount=other.nodeCount; other.root=nullptr; other.nodeCount=0; }
+ return *this;
 }
-
-BST::BST(BST&& other) noexcept : root(other.root), nodeCount(other.nodeCount)
-{
-    other.root = nullptr;
-    other.nodeCount = 0;
-}
-
-BST& BST::operator=(BST&& other) noexcept
-{
-    if (this != &other)
-    {
-        destroy(root);
-        root = other.root;
-        nodeCount = other.nodeCount;
-        other.root = nullptr;
-        other.nodeCount = 0;
-    }
-    return *this;
-}
-
-BST::Node* BST::clone(const Node* node) const
-{
-    if (!node) return nullptr;
-    Node* copy = new Node{node->key, nullptr, nullptr};
-    try { copy->left = clone(node->left); copy->right = clone(node->right); }
-    catch (...) { destroy(copy); throw; }
-    return copy;
-}
-
-void BST::swap(BST& other) noexcept
-{
-    std::swap(root, other.root);
-    std::swap(nodeCount, other.nodeCount);
-}
+void BST::swap(BST& other) noexcept { std::swap(root,other.root); std::swap(nodeCount,other.nodeCount); }
 
 void BST::destroy(Node* node)
 {
-    if(node == nullptr)
-    {
-        return;
-    }
-
-    destroy(node -> left);
-    destroy(node -> right);
-
-    delete node;
+ // Iterative post-order destruction avoids call-stack growth on a degenerate BST.
+ std::vector<Node*> pending;
+ if (node) pending.push_back(node);
+ while (!pending.empty()) {
+  Node* current=pending.back(); pending.pop_back();
+  if (current->left) pending.push_back(current->left);
+  if (current->right) pending.push_back(current->right);
+  delete current;
+ }
 }
-
-void BST::insert(int key)
+BST::Node* BST::clone(const Node* source) const
 {
-    insert(root, key);
+ if (!source) return nullptr;
+ Node* copy=new Node{source->key,nullptr,nullptr};
+ try {
+  std::vector<std::pair<const Node*,Node*>> pending{{source,copy}};
+  while (!pending.empty()) {
+   auto item=pending.back(); pending.pop_back();
+   const Node* from=item.first; Node* to=item.second;
+   if (from->left) { to->left=new Node{from->left->key,nullptr,nullptr}; pending.push_back({from->left,to->left}); }
+   if (from->right) { to->right=new Node{from->right->key,nullptr,nullptr}; pending.push_back({from->right,to->right}); }
+  }
+ } catch (...) { destroy(copy); throw; }
+ return copy;
 }
-
-void BST::insert(Node*& node, int key)
+void BST::insert(int key) { insert(root,key); }
+void BST::insert(Node*& node,int key)
 {
-    if (node == nullptr)
-    {
-        node = new Node;
-
-        node -> key = key;
-
-        node -> left = nullptr;
-        node -> right = nullptr;
-
-        ++nodeCount;
-
-        return;
-    }
-
-    if (key < node -> key)
-    {
-        insert(node -> left, key);
-    }
-    else if (key > node -> key)
-    {
-        insert(node -> right, key);
-    }
+ Node** link=&node;
+ while (*link) {
+  if (key==(*link)->key) return;
+  link = key < (*link)->key ? &(*link)->left : &(*link)->right;
+ }
+ *link=new Node{key,nullptr,nullptr};
+ ++nodeCount;
 }
-
-
-int BST::height() const
-{
-    return height(root);
-}
-
+int BST::height() const { return height(root); }
 int BST::height(const Node* node) const
 {
-    if (node == nullptr)
-    {
-        return 0;
-    }
-
-    int leftHeight = height(node -> left);
-
-    int rightHeight = height(node -> right);
-
-    if (leftHeight > rightHeight)
-    {
-        return leftHeight + 1;
-    }
-
-    return rightHeight + 1;
+ if (!node) return 0;
+ int maximum=0;
+ std::vector<std::pair<const Node*,int>> pending{{node,1}};
+ while (!pending.empty()) {
+  auto item=pending.back(); pending.pop_back();
+  maximum=std::max(maximum,item.second);
+  if (item.first->left) pending.push_back({item.first->left,item.second+1});
+  if (item.first->right) pending.push_back({item.first->right,item.second+1});
+ }
+ return maximum;
 }
-
-int BST::size() const
+int BST::size() const { return nodeCount; }
+bool BST::empty() const { return root==nullptr; }
+void BST::remove(int key) { remove(root,key); }
+BST::Node* BST::findMin(Node* node) const { while (node->left) node=node->left; return node; }
+void BST::remove(Node*& node,int key)
 {
-    return nodeCount;
+ Node** link=&node;
+ while (*link && (*link)->key!=key)
+  link = key < (*link)->key ? &(*link)->left : &(*link)->right;
+ if (!*link) return;
+ Node* target=*link;
+ if (target->left && target->right) {
+  Node** successorLink=&target->right;
+  while ((*successorLink)->left) successorLink=&(*successorLink)->left;
+  Node* successor=*successorLink;
+  target->key=successor->key;
+  *successorLink=successor->right;
+  delete successor;
+ } else {
+  *link=target->left ? target->left : target->right;
+  delete target;
+ }
+ --nodeCount;
 }
-
-bool BST::empty() const
+bool BST::validateNode(const Node* node,long long lower,long long upper,int& count) const
 {
-    return root == nullptr;
+ if (!node) return true;
+ std::vector<std::tuple<const Node*,long long,long long>> pending{{node,lower,upper}};
+ while (!pending.empty()) {
+  auto item=pending.back(); pending.pop_back();
+  const Node* current=std::get<0>(item);
+  const long long lo=std::get<1>(item), hi=std::get<2>(item);
+  if (current->key<=lo || current->key>=hi) return false;
+  ++count;
+  if (current->left) pending.push_back({current->left,lo,current->key});
+  if (current->right) pending.push_back({current->right,current->key,hi});
+ }
+ return true;
 }
-
-void BST::remove(int key)
-{
-    remove(root, key);
-}
-
-BST::Node* BST::findMin(Node* node) const
-{
-    while(node -> left != nullptr)
-    {
-        node = node -> left;
-    }
-
-    return node;
-}
-
-void BST::remove(Node*& node, int key)
-{
-    if(node == nullptr)
-    {
-        return;
-    }
-
-    if(key < node -> key)
-    {
-        remove(node -> left, key);
-    }
-    else if(key > node -> key)
-    {
-        remove(node -> right, key);
-    }
-    else
-    {
-        // no children
-
-        if(node -> left == nullptr && node -> right == nullptr)
-        {
-            delete node;
-
-            node = nullptr;
-
-            --nodeCount;
-        }
-
-        // only right child
-
-        else if(node -> left == nullptr)
-        {
-            Node* temp = node;
-
-            node = node -> right;
-
-            delete temp;
-
-            --nodeCount;
-        }
-
-        // only left child
-
-        else if(node -> right == nullptr)
-        {
-            Node* temp = node;
-
-            node = node -> left;
-
-            delete temp;
-
-            --nodeCount;
-        }
-
-        // two children
-
-        else
-        {
-            Node* successor = findMin(node -> right);
-
-            node -> key = successor -> key;
-
-            remove(node -> right, successor -> key);
-        }
-    }
-}
-
-bool BST::validateNode(const Node* node, long long lower, long long upper, int& count) const
-{
-    if (node == nullptr) return true;
-    if (node->key <= lower || node->key >= upper) return false;
-    ++count;
-    return validateNode(node->left, lower, node->key, count)
-        && validateNode(node->right, node->key, upper, count);
-}
-
-bool BST::validateInvariants() const
-{
-    int count = 0;
-    return validateNode(root, std::numeric_limits<long long>::lowest(),
-                        std::numeric_limits<long long>::max(), count)
-        && count == nodeCount;
+bool BST::validateInvariants() const {
+ int count=0;
+ return validateNode(root,std::numeric_limits<long long>::lowest(),std::numeric_limits<long long>::max(),count) && count==nodeCount;
 }
